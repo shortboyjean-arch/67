@@ -5,7 +5,15 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Check uploaded files
+        run: |
+          missing=""
+          for p in package.json assets/icon.png mod/build.gradle src/index.html src-tauri/tauri.conf.json src-tauri/src/main.rs; do
+            [ -e "$p" ] || missing="$missing $p"
+          done
+          if [ -n "$missing" ]; then echo "::error::MISSING FILES FROM YOUR REPO:$missing"; exit 1; fi
+          echo "All files present"
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
@@ -16,18 +24,25 @@ jobs:
       - name: Build the VOID Fabric mod
         id: mod
         continue-on-error: true
-        run: cd mod && gradle build --no-daemon
+        run: |
+          cd mod
+          gradle build --no-daemon > ../mod.log 2>&1 || {
+            x=$(grep -E "error:|What went wrong|Could not|FAILED" -A2 ../mod.log | head -30 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error::MOD ERROR: $x"; exit 1; }
       - name: Bundle the mod into the launcher
         if: steps.mod.outcome == 'success'
         run: cp mod/build/libs/void-mod-0.1.0.jar src-tauri/resources/void-mod.jar
-      - name: Warn if the mod failed
-        if: steps.mod.outcome != 'success'
-        run: echo "::warning::The VOID mod failed to compile, so the app was built WITHOUT it."
       - run: npm install
       - name: Generate app icons from assets/icon.png
-        run: npx tauri icon assets/icon.png
+        run: |
+          npx tauri icon assets/icon.png > icon.log 2>&1 || {
+            x=$(tail -20 icon.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error::ICON ERROR: $x"; exit 1; }
       - name: Build universal (Intel + Apple Silicon) app
-        run: npm run build
+        run: |
+          npm run build > app.log 2>&1 || {
+            x=$(grep -E "error" -A4 app.log | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error::APP ERROR: $x"; exit 1; }
         env: { VOID_MS_CLIENT_ID: "${{ secrets.VOID_MS_CLIENT_ID }}" }
       - name: Zip VOID.app
         run: ditto -c -k --keepParent src-tauri/target/universal-apple-darwin/release/bundle/macos/VOID.app VOID-macOS.zip
