@@ -1,0 +1,38 @@
+name: Build VOID.app
+on: { workflow_dispatch: {}, push: { branches: [main] } }
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "aarch64-apple-darwin,x86_64-apple-darwin" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.12" }
+      - name: Build the VOID Fabric mod
+        id: mod
+        continue-on-error: true
+        run: cd mod && gradle build --no-daemon
+      - name: Bundle the mod into the launcher
+        if: steps.mod.outcome == 'success'
+        run: cp mod/build/libs/void-mod-0.1.0.jar src-tauri/resources/void-mod.jar
+      - name: Warn if the mod failed
+        if: steps.mod.outcome != 'success'
+        run: echo "::warning::The VOID mod failed to compile, so the app was built WITHOUT it."
+      - run: npm install
+      - name: Generate app icons from assets/icon.png
+        run: npx tauri icon assets/icon.png
+      - name: Build universal (Intel + Apple Silicon) app
+        run: npm run build
+        env: { VOID_MS_CLIENT_ID: "${{ secrets.VOID_MS_CLIENT_ID }}" }
+      - name: Zip VOID.app
+        run: ditto -c -k --keepParent src-tauri/target/universal-apple-darwin/release/bundle/macos/VOID.app VOID-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: VOID-macOS, path: VOID-macOS.zip }
+      - uses: actions/upload-artifact@v4
+        if: steps.mod.outcome == 'success'
+        with: { name: VOID-mod, path: mod/build/libs/void-mod-0.1.0.jar }
