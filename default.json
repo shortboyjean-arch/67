@@ -1,0 +1,1 @@
+{ "identifier": "default", "description": "VOID main window", "windows": ["main"], "permissions": ["core:default"] }

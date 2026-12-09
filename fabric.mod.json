@@ -1,0 +1,3 @@
+{ "schemaVersion": 1, "id": "void", "version": "${version}", "name": "VOID", "description": "VOID Menu and modules.",
+  "environment": "client", "entrypoints": { "client": ["gg.voidmc.mod.VoidClient"] },
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.4", "java": ">=21", "fabric-api": "*" } }

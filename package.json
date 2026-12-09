@@ -1,0 +1,3 @@
+{ "name": "void-launcher", "version": "0.1.0", "private": true,
+  "scripts": { "dev": "tauri dev", "build": "tauri build --target universal-apple-darwin" },
+  "devDependencies": { "@tauri-apps/cli": "^2.0.0" } }

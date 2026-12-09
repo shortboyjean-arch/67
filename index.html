@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>VOID</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#09090b;--panel:#131316;--line:#25252b;--text:#ececf1;--dim:#8b8b97;--p:#a855f7;--glow:#c084fc;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.5 ui-rounded,"SF Pro Display",-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden}
+aside{width:210px;padding:44px 14px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;-webkit-app-region:drag}
+.logo{font-size:26px;font-weight:800;letter-spacing:.35em;padding:0 12px 24px;color:var(--glow);text-shadow:0 0 18px #a855f788}
+nav button{all:unset;display:block;width:100%;padding:9px 12px;border-radius:8px;color:var(--dim);cursor:pointer;transition:.18s;-webkit-app-region:no-drag}
+nav button:hover{color:var(--text);background:#ffffff08}
+nav button.on{color:#fff;background:#a855f71f;box-shadow:inset 2px 0 var(--p)}
+nav button:focus-visible{outline:2px solid var(--p)}
+main{flex:1;padding:44px 40px;overflow:auto}
+section{display:none;animation:in .25s}section.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1{font-size:28px;font-weight:700;margin-bottom:4px}p.sub{color:var(--dim);margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{font-size:13px;color:var(--dim);font-weight:500;margin-bottom:8px}.big{font-size:22px;font-weight:600}
+.play{all:unset;cursor:pointer;background:linear-gradient(135deg,#9333ea,#c084fc);color:#fff;font-weight:700;font-size:18px;padding:16px 56px;border-radius:12px;box-shadow:0 0 30px #a855f766;transition:.2s}
+.play:hover{box-shadow:0 0 44px #a855f7aa;transform:translateY(-1px)}.play:focus-visible{outline:2px solid #fff}
+.hero{padding:28px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;border-color:#a855f744}
+.row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.tog{appearance:none;width:38px;height:22px;border-radius:11px;background:#2c2c34;position:relative;cursor:pointer;transition:.2s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.tog:checked{background:var(--p)}.tog:checked::after{left:19px}
+input[type=text],select{background:#0d0d10;border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:8px;width:100%;margin-bottom:14px}
+input[type=range]{width:100%;accent-color:var(--p)}
+.btn{all:unset;cursor:pointer;border:1px solid var(--p);color:var(--glow);padding:8px 18px;border-radius:8px;transition:.18s}.btn:hover{background:#a855f722}
+.tag{font-size:12px;color:var(--glow);background:#a855f71a;padding:2px 8px;border-radius:6px}
+pre{background:#0d0d10;border-radius:8px;padding:12px;color:var(--dim);font-size:12px;white-space:pre-wrap;margin-top:12px}
+</style></head><body>
+<aside><div class="logo">VOID</div><nav id="nav"></nav></aside>
+<main>
+<section id="home"><h1>Welcome back</h1><p class="sub">Your installation is ready.</p>
+ <div class="card hero"><div><h3>Selected version</h3><div class="big" id="ver">Fabric 1.21.4</div><span class="tag">Java 21</span></div><button class="play" onclick="play()">Play</button></div>
+ <div class="grid">
+  <div class="card"><h3>Performance</h3><div class="big" id="fps">FPS data appears after first launch</div></div>
+  <div class="card"><h3>Recently played</h3><div>Fabric 1.21.4<br><span style="color:var(--dim)">Forge 1.20.1<br>Vanilla 1.21.1</span></div></div>
+  <div class="card"><h3>Quick access</h3><button class="btn" onclick="go('mods')">VOID Menu modules</button> <button class="btn" onclick="go('perf')">Optimize</button></div>
+ </div></section>
+<section id="play"><h1>Play</h1><p class="sub">Pick a profile and launch.</p>
+ <div class="card"><h3>Profile</h3><select id="prof"><option value="1.21.4|1">Fabric 1.21.4 (with VOID Menu)</option><option value="1.21.4|0">Vanilla 1.21.4</option></select>
+ <button class="play" onclick="play()">Launch</button><pre id="log">Idle.</pre></div></section>
+<section id="versions"><h1>Versions</h1><p class="sub">Install Minecraft releases, with or without Fabric.</p>
+ <div class="card"><input type="text" id="vq" placeholder="Search versions" oninput="renderVers()" aria-label="Search versions"><div id="vlist">Loading versions...</div><pre id="vlog">Ready.</pre></div></section>
+<section id="mods"><h1>Mods</h1><p class="sub">Choose which VOID modules start enabled in Fabric 1.21.4. You can also toggle them in game with Right Shift. Changes apply on next launch.</p>
+ <div class="card"><input type="text" id="q" placeholder="Search modules" oninput="filter()" aria-label="Search modules"><div id="mlist"></div></div></section>
+<section id="settings"><h1>VOID Settings</h1><p class="sub">Launcher preferences.</p>
+ <div class="card"><div class="row"><span>Check for VOID updates automatically</span><input class="tog" type="checkbox" checked></div><div class="row"><span>Close launcher when game starts</span><input class="tog" type="checkbox"></div><div class="row"><span>Allow VOID Armor Switch</span><input class="tog" type="checkbox" checked></div></div></section>
+<section id="accounts"><h1>Accounts</h1><p class="sub">Sign in with Microsoft. VOID never sees your password; the refresh token is kept in macOS Keychain.</p>
+ <div class="card"><div class="row"><span id="acct">No account signed in</span><button class="btn" onclick="signIn()">Sign in with Microsoft</button></div></div></section>
+<section id="perf"><h1>Performance</h1><p class="sub">Tune memory and launch flags for this Mac.</p>
+ <div class="card"><h3>Memory: <span id="ramv">4096</span> MB</h3><input type="range" id="ram" min="1024" max="16384" step="512" value="4096" oninput="ramv.textContent=this.value">
+ <div class="row"><span>Sodium, Lithium, FerriteCore</span><input class="tog" type="checkbox" checked></div>
+ <button class="btn" onclick="optimize()">Optimize for this Mac</button><pre id="plog">Hardware not scanned yet.</pre></div></section>
+</main>
+<script>
+const pages=[["home","Home"],["play","Play"],["versions","Versions"],["mods","Mods"],["settings","VOID Settings"],["accounts","Accounts"],["perf","Performance"]];
+const $=id=>document.getElementById(id), inv=window.__TAURI__?.core?.invoke;
+$("nav").innerHTML=pages.map(([id,n])=>`<button data-id="${id}" onclick="go('${id}')">${n}</button>`).join("");
+function go(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.id===id))}
+const mods={Visuals:["Chest ESP","Player ESP","Hitbox ESP","Ore ESP","Entity ESP","Freecam"],Utility:["Trade Finder","Trade Assistance"],Movement:["Flight","Armor Switch"],Performance:["Performance HUD","Adaptive ESP"]};
+$("mlist").innerHTML=Object.entries(mods).map(([c,l])=>l.map(m=>`<div class="row" data-n="${m.toLowerCase()}"><span>${m} <span class="tag">${c}</span></span><input class="tog" type="checkbox" data-m="${m}" onchange="setMod(this)" aria-label="${m}"></div>`).join("")).join("");
+async function loadMods(){try{const m=inv?await inv("get_modules"):{};document.querySelectorAll("#mlist .tog").forEach(t=>t.checked=!!m[t.dataset.m])}catch(e){}}
+async function setMod(t){try{await inv("set_module",{name:t.dataset.m,on:t.checked})}catch(e){t.checked=!t.checked}}
+function filter(){const v=$("q").value.toLowerCase();document.querySelectorAll("#mlist .row").forEach(r=>r.style.display=r.dataset.n.includes(v)?"":"none")}
+async function play(){go("play");const [id,f]=$("prof").value.split("|");$("log").textContent="Preparing...";try{$("log").textContent=await inv("launch",{id,fabric:f==="1",ramMb:+$("ram").value})}catch(e){$("log").textContent="Error: "+e}}
+function showAcct(a){$("acct").innerHTML=`Signed in as <b>${a.name}</b> <button class="btn" onclick="signOut()">Sign out</button>`}
+async function signIn(){try{const d=await inv("login_start");$("acct").innerHTML=`Enter code <b>${d.user_code}</b> at ${d.verification_uri} (opened in your browser)`;showAcct(await inv("login_finish",{deviceCode:d.device_code,interval:d.interval}))}catch(e){$("acct").textContent="Error: "+e}}
+async function signOut(){await inv("logout");$("acct").textContent="No account signed in"}
+async function optimize(){let r;try{r=inv?await inv("recommend_settings"):{cores:8,total_gb:16,ram_mb:8192,jvm_args:["-Xmx8192M","-XX:+UseG1GC"],mods:[]}}catch(e){$("plog").textContent="Scan failed: "+e;return}
+$("ram").value=r.ram_mb;$("ramv").textContent=r.ram_mb;$("plog").textContent=`${r.cores} cores, ${r.total_gb} GB RAM detected.\nRecommended: ${r.ram_mb} MB\n${r.jvm_args.join(" ")}`}
+let vers=[];
+async function loadVers(){try{vers=inv?await inv("list_versions"):[{id:"1.21.4"},{id:"1.20.1"}];renderVers()}catch(e){$("vlist").textContent=e}}
+function renderVers(){const q=$("vq").value;$("vlist").innerHTML=vers.filter(v=>v.id.includes(q)).slice(0,30).map(v=>`<div class="row"><span>${v.id}</span><span><button class="btn" onclick="install('${v.id}',false)">Vanilla</button> <button class="btn" onclick="install('${v.id}',true)">Fabric</button></span></div>`).join("")}
+async function install(id,fabric){try{$("vlog").textContent=await inv("install_version",{id,fabric})}catch(e){$("vlog").textContent="Error: "+e}}
+window.__TAURI__?.event?.listen("install-progress",e=>{$("vlog").textContent=$("log").textContent=`${e.payload.id}: ${e.payload.step} (${e.payload.pct}%)`});
+loadVers();loadMods();inv&&inv("login_silent").then(a=>a&&showAcct(a)).catch(()=>{});go("home");
+</script></body></html>
